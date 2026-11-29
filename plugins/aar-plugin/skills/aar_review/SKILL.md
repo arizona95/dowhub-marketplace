@@ -17,7 +17,7 @@ allowed-tools:
 > env 가 "활동 중"으로 잡혀 자동 정지가 안 걸리고 하루 종일 과금된 실사고(2026-09-15). 기다림은 **한 번 조회 → 아직이면 적고 넘어감**.
 > 불가피하면 **총 30분 제한, 간격은 분 단위**, 30분 안에 안 되면 ⛔ 사유 보고. 작업이 끝나면 **탭·브라우저·프로세스를 닫는다**(열어둔 화면 = 폴링).
 > 🧭 **env 는 제품으로 찾는다** — 사용자가 제품만 말하면 `env("for_product", name=<제품>)` 로 그 제품에 연결된 env 들과 (계정, 플랜) 세트·**실험 제약(constraints)** 을 받는다. 요청에 플랜·계정이 나오면 거기서 고른다(로그인은 사람이 한다 — 비밀번호를 묻거나 적지 않는다). 하나면 그것, 여럿이면 요청 문맥(프록시 강제 exp-close / 직접 egress exp-open 등)으로 고르고 모호하면 후보를 보여주고 묻는다. `exists:false` 는 없어진 env 라 쓰지 않는다. stopped 면 `env("start", name)`. 연결된 env 가 없으면 이름으로 추정하지 말고 `env("list")` 를 보여주고 묻는다 — 새로 만들지 않는다.
-> 🎚 **판정 확실도 = 보고서 검증 하네스가 매긴다** — 판정은 O/X/-/? 넷 그대로. 판정 칸은 판정 Path 를 `path("project")` 할 때 그 Path 의 고리 사진을 근거로 적히고, 확실도(상·중·하 + 까닭)는 **검증 하네스**(독립 검사자가 검사표로 최대 4회차 · 닫히는 회차가 그 보고서가 받친 칸 확실도를 쓴다)가 정한다 — `skill("get", "_shared/refs/report-harness.md")`. ? 는 판정을 받치는 캡처가 전혀 없을 때만.
+> 🎚 **판정 확실도** — 판정은 O/X/-/? 넷 그대로. 판정 칸은 판정 Path 를 `path("project")` 할 때 그 Path 의 고리 사진을 근거로 적힌다. 보고서마다 검사 회차를 돌리지 않는다(확실도는 미평가로 두고 드리밍 통합 감사가 본다). ? 는 판정을 받치는 캡처가 전혀 없을 때만.
 > 🔁 **다시 리뷰할 때** — `report("lines", product=<제품>)` 로 그 제품의 보고서 줄을 먼저 본다. 보고서 종류(kind)는 다섯이다 — **periodic(정기 업데이트)** 인 줄은 빠짐없이 같은 목적·같은 env 로 Path 를 새로 걷고 `path("project")` 로 새 버전을 만든다(이전 버전과의 diff 가 화면에 자동으로 남는다). required(필수)는 리뷰마다 한 번은 있어야 하고(없으면 만든다), next(다음 실험)는 다음 실험·미판정 칸을 적은 보고서, other(기타)는 필요할 때만, experiment(실험 보고서)는 판정 표를 채우는 실험 라운드다(판정을 바꾸거나 ? 를 채울 때 새 세션으로). 구분을 바꾸는 건 사용자가 시킨 때만(`report("kind", …)`).
 > 🔄 **env 를 켜거나 끈 뒤(start/stop/create 완료 후)에는 콘솔을 Ctrl+Shift+R(강력 새로고침) 하고 접속하라.** 옛 연결을 물고 있으면 RDP·화면이 안 뜨는데, 그걸 env 고장으로 오판해 재시도(폴링)하지 마라.
 
@@ -63,7 +63,7 @@ allowed-tools:
    - `last_audit.stop` 이 있으면 감사자가 걷기를 세운 것이다 — `text`·`say` 의 까닭을 읽고, 고칠 것(인자·계산 규칙·사람 몫의 벽)을 처리한 뒤 `resume` 으로 잇는다.
    - 내가 멈출 때는 `path("stop", product, walk)` — 그 걷기로 띄운 것만 멈춘다.
 3. **부산물 계산** — 걷기가 끝나면 `path("project", product, walk, env?)`. 그 Path 의 보고서를 원자료에서 만들어 발행하고, 판정 Path 면 판정 탭(실체·사실)까지 적는다.
-   - 응답의 `report_url` · `quality_ok` · `quality_warning` · `harness`(검증 하네스 회차·남은 실패)를 읽는다. 판정 Path 는 검증 하네스 회차가 확실도를 정한다 — `skill("get", "_shared/refs/report-harness.md")`.
+   - 응답의 `report_url` · `quality_ok` · `quality_warning` 을 읽는다(보고서마다 검사 회차 없음).
    - `ok:false` 면 그 까닭("고리 없음" · "판정 결과 없음" · "env 를 모름")대로 처리한다 — 보고서를 손으로 대신 쓰지 않는다.
 4. **틀린 Path 거두기** — 잘못 걸은 Path 는 `path("cancel", product, walk, why=<완결 문장>)`, 여러 개는 `path("retire", product, walks=[…], why)`. 원자료는 지우지 않고 옮기며 모든 탭이 다시 계산된다. 돌아온 batch(`rtb_…`)로 `path("restore", product, batch)` 하면 되살아난다.
 5. **차례** — `research`(문서) → `discover`(지도) → `use`·`verify`(실험) → `judge`(판정) → 종합 문서. 판정 Path 는 지도에 그 장소가 있어야 고를 수 있다.
@@ -83,12 +83,9 @@ allowed-tools:
 
 ## 완료 게이트 (이거 통과 못 하면 "완료" 금지)
 1. **다시 `path("list", product)`** — 계획됨(planned)으로 남은 Path 가 0 이어야 한다(전부 걸었거나, 까닭을 적어 거뒀거나). 걸은 Path 는 전부 `path("project")` 가 `ok` 로 끝났어야 한다.
-2. 🚨 **독립 검증 서브에이전트 `aar-reviewer` 를 반드시 부른다** — `Task(subagent_type="aar-reviewer", …)`. 프롬프트에 **제품·env·세션 + 이 리뷰의 배정 대상(target)과 tier 목표**를 넘긴다.
-   - `PASS` 가 나와야만 "완료"라고 말한다. 결함 목록이 오면 그 결함을 고친 뒤(Path 다시 찍기·계산 규칙 수정) 다시 부른다(PASS 까지).
-   - 게이트 끝에 `harness("gate", …)` 로 회차 결과를 남기고, 결함을 고친 작업 단위가 끝나면 `harness("run", task, kind="fix", fixes=[<그 회차 hgr_…>], agents, calls)`.
-   - 작업 중 실수·반복 실수·개선 방향이 보이면 `harness("improve", kind=token|accuracy|procedure|tool|instruction, text=<한두 문장>, where=<고칠 곳>)`.
+2. 감사는 드리밍 모드의 통합 감사 한 번(2026-11-30 사용자 "모든 감사자는 통합 감사자로 … 드리밍 할 때 감사자가 포함 … 이때마다 감사하지 마") — 리뷰·보고서마다 aar-reviewer·검증 하네스를 부르지 않는다. 실수·반복 실수·개선 방향이 보이면 `harness("improve", kind=token|accuracy|procedure|tool|instruction, text=<한두 문장>, where=<고칠 곳>)`.
 3. **호출 이력 자기점검**(AgentReview 저장소가 있는 PC 만): `AgentReviewPlugin/vmscreen/vms-audit --self` 의 위반·토큰 요약을 완료 보고에 붙인다.
-4. 완료 보고에는 `path("list")` 의 Path 나무(걸음 수·상태·거둔 까닭)와 각 `report_url`, **`aar-reviewer` 가 PASS 했다는 사실**을 적는다. 미완료·검증 결과를 숨기지 않는다.
+4. 완료 보고에는 `path("list")` 의 Path 나무(걸음 수·상태·거둔 까닭)와 각 `report_url` 을 적는다. 미완료를 숨기지 않는다.
 5. **하네스 끝 단계** — `skill("get", "_shared/refs/harness-end.md")` 를 그대로 따른다.
 6. 끝나면 **탭·브라우저를 닫는다**. env 정지는 자동 정지에 맡긴다(사용자가 끄라고 한 때만 `env("stop")`).
 
@@ -96,6 +93,6 @@ allowed-tools:
 
 ## 절대 규칙 (전부 MCP 로만 — 로컬 파일·localhost·스크립트 없음)
 - **화면 행위의 기록 = Path.** 손으로 본 화면을 트리·연결·판정에 적지 않는다. 걷기 입구를 셸로 직접 띄우거나 저장소를 직접 고치지 않는다 — `path` 도구로만.
-- **판정은 O / X / - / ? 넷**, 근거 캡처가 없으면 ?. 이유는 완결 문장(근거 → 판정). 확실도(상·중·하)는 검증 하네스가 정한다.
+- **판정은 O / X / - / ? 넷**, 근거 캡처가 없으면 ?. 이유는 완결 문장(근거 → 판정). 확실도(상·중·하)는 보고서마다 매기지 않는다(드리밍 통합 감사).
 - **비밀번호·토큰을 묻거나 적지 않는다.** env 답에 접속 정보가 섞여 와도 대화·보고서에 옮기지 않는다.
-- 범위·완료 판정은 오직 `path("list")` 와 `aar-reviewer` 로. 과거 보고서·다른 세션 캡처 재사용 금지 — 이번에 걸은 Path 만.
+- 범위·완료 판정은 오직 `path("list")` 로. 과거 보고서·다른 세션 캡처 재사용 금지 — 이번에 걸은 Path 만.
