@@ -40,7 +40,7 @@ allowed-tools:
 2. **증적이 범위를 정하게 두지 마라.** 이미 있는 캡처에 맞는 목적을 고르는 게 아니라, 목적이 요구하는 Path 를 새로 걷는다.
 3. **"정직한 미실시 표기"는 완료 조건이 아니다.** 계획됨(planned)으로 남은 Path 는 할 일이다. 걷거나, 까닭을 적어 `path("cancel")` 한다.
 4. **부산물 손 편집.** 트리 노드·연결·판정 칸을 손으로 적으면 원자료에 없는 사실이 생긴다. 그 순간 다시 계산하면 사라지거나 어긋난다.
-5. **Path 를 그때그때 지어내기.** 일은 **작업 계획(플랜) 큐**로 한다 — 사용자 지시는 플랜으로 짜서 `work_plan("add", product, title, goal, items=[Path 목적들], est_min≈60, request=<지시 원문>)` 로 큐에 넣고, 다음 일은 `work_plan("next", product)` 가 정한다(사용자가 작업 공간 '작업 계획' 패널에서 순서를 바꾼다). 걷기 안 감사는 없다 — 플랜의 Path 가 다 끝나면 걷기 끝 드리밍이 지식 정리 + 통합 감사를 한 번 하고 플랜을 닫는다.
+5. **Path 를 그때그때 지어내기.** 일은 **작업 계획(플랜) 큐**로 한다 — 계획은 늘 다 있다(진행 장부의 남은 할 일은 자동으로 축마다 큰 줄기 플랜에 덮인다 → 큐를 다 하면 진행률 100%). 사용자가 "알아서 ~ 해줘"라고 시키면 그 일을 플랜으로 짜서 `work_plan("add", product, title, goal, items=[Path 목적들], est_min, request=<지시 원문>, covers=[그 일이 끝낼 장부 할 일 '축 › 할 일'], at=end|front|now)` 로 넣고(급하면 now — 하던 플랜은 큐 맨 앞에서 기다림), 다음 일은 `work_plan("next", product)` 가 정한다(사용자가 작업 공간 '작업 계획' 패널에서 순서를 바꾼다). 걷기 안 감사는 없다 — 플랜의 Path 가 다 끝나면 걷기 끝 드리밍이 지식 정리 + 통합 감사를 한 번 하고 플랜을 닫는다.
 
 ## Phase 0 — 제품·env·범위 (작업 전 필수)
 1. 🔁 **반복 실수부터**: `memory("recall", <제품·주제>)` 와 `harness("digest")`(열린 개선·반복 실수). AgentReview 저장소가 있는 PC 면 `AgentReviewPlugin/vmscreen/vms-audit recall` 도 본다(없는 PC 면 건너뜀).
@@ -53,7 +53,7 @@ allowed-tools:
    - 판정 Path 는 지도에 있는 장소를 `target` 으로 잡는다(지도에 없는 장소는 먼저 `discover` Path 로 찍는다).
 
 ## Phase 1~N — 플랜 하나씩 (플랜 → Path 들 → 드리밍)
-0. **플랜 꺼내기** — `work_plan("next", product)` → 그 플랜의 items 마다 `path("plan", product, kind, purpose, …, plan=<pln_…>)` 로 Path 를 세운다. 큐가 비었으면 남은 일(진행 장부)을 대충 1시간 단위 플랜으로 짜서 `work_plan("add")` 한 뒤 next. 같은 설정 토글이 필요한 일은 한 플랜에 모은다(켬 → 전부 측정 → 끔 한 번).
+0. **플랜 꺼내기** — `work_plan("next", product)` → 그 플랜의 items 마다 `path("plan", product, kind, purpose, …, plan=<pln_…>)` 로 Path 를 세운다. 플랜이 끝나면(드리밍 뒤) 남은 플랜을 다시 보고 `work_plan("edit"|"move")` 로 고친다(묶음 나누기·순서). 같은 설정 토글이 필요한 일은 한 플랜에 모은다(켬 → 전부 측정 → 끔 한 번).
 1. **걷기 시작** — `path("walk", product, walk=<wlk_…>, args={…})`. args 는 걷기 입구의 인자다:
    - 필수: `env` · `pc`(어느 PC 화면인가) · `session`(캡처가 올라갈 세션) · `brief`(이 제품·표면이 무엇인지 사실 한 단락) · `concept`(걷는 방식) · `entry_name`·`entry_steps`(표면에 들어가는 조작) · `leave_steps`(나오는 조작) · `scope`(표면 안/밖 경계) · `press_forms`(누를 수 있는 것의 모양) · `never`(절대 누르지 않을 것 — 결제·삭제·초대·로그아웃 등).
    - 자주 쓰는 선택: `mode`(기본 `debug` — 걸음마다 규칙 점검 · 다 되면 `run`) · `max_steps`(기본 100 — 처음엔 작게) · `context`(7칸) · `focus` · `route` · `resume`(멈춘 걷기 이어 걷기).
