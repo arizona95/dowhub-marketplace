@@ -16,7 +16,13 @@ UA_CLI = "claude-cli"
 
 
 def repo_root():
-    """SDSreviewBLUE 루트(이 스크립트는 aar-plugin/skills/scenario-capture/scripts 아래)."""
+    """SDSreviewBLUE 루트."""
+    # 1) report.py·operator 가 넘긴 명시 루트(AGENTREVIEW_REPO_ROOT) 2) 옛 규칙(스크립트 4단 위).
+    #    플러그인이 SDSmarketBLUE/plugins/aar-plugin 으로 옮겨간 뒤 4단 위는 SDSmarketBLUE/plugins 라
+    #    실재하는 아카이브도 "archive not found" 가 났다(test_repo_root.py 가 지키는 회귀).
+    explicit = os.environ.get("AGENTREVIEW_REPO_ROOT")
+    if explicit and os.path.isdir(os.path.join(explicit, "runs", "envs")):
+        return os.path.abspath(explicit)
     return os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
     )

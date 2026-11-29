@@ -40,7 +40,7 @@ allowed-tools:
 2. **증적이 범위를 정하게 두지 마라.** 이미 있는 캡처에 맞는 목적을 고르는 게 아니라, 목적이 요구하는 Path 를 새로 걷는다.
 3. **"정직한 미실시 표기"는 완료 조건이 아니다.** 계획됨(planned)으로 남은 Path 는 할 일이다. 걷거나, 까닭을 적어 `path("cancel")` 한다.
 4. **부산물 손 편집.** 트리 노드·연결·판정 칸을 손으로 적으면 원자료에 없는 사실이 생긴다. 그 순간 다시 계산하면 사라지거나 어긋난다.
-5. **감사를 안 읽고 걷기만 돌리기.** 걷기는 디버깅 모드로 돌고 감사자가 걸음 경계에서 세워 살핀다 — `path("get")` 의 `last_audit`(text·say·stop·fixed·next_min)을 읽지 않으면 헛걸음을 몇 시간 못 본다.
+5. **Path 를 그때그때 지어내기.** 일은 **작업 계획(플랜) 큐**로 한다 — 사용자 지시는 플랜으로 짜서 `work_plan("add", product, title, goal, items=[Path 목적들], est_min≈60, request=<지시 원문>)` 로 큐에 넣고, 다음 일은 `work_plan("next", product)` 가 정한다(사용자가 작업 공간 '작업 계획' 패널에서 순서를 바꾼다). 걷기 안 감사는 없다 — 플랜의 Path 가 다 끝나면 걷기 끝 드리밍이 지식 정리 + 통합 감사를 한 번 하고 플랜을 닫는다.
 
 ## Phase 0 — 제품·env·범위 (작업 전 필수)
 1. 🔁 **반복 실수부터**: `memory("recall", <제품·주제>)` 와 `harness("digest")`(열린 개선·반복 실수). AgentReview 저장소가 있는 PC 면 `AgentReviewPlugin/vmscreen/vms-audit recall` 도 본다(없는 PC 면 건너뜀).
@@ -52,15 +52,14 @@ allowed-tools:
      `purpose` 는 "무엇을 확인하나" 한 문장, `expect` 는 기대 결과, `context` 는 7칸 전부(빈 값 없이 — 모르면 env 답에서 읽는다, 지어내지 않는다).
    - 판정 Path 는 지도에 있는 장소를 `target` 으로 잡는다(지도에 없는 장소는 먼저 `discover` Path 로 찍는다).
 
-## Phase 1~N — Path 하나씩 (계획됨 → 걸음 → 부산물)
+## Phase 1~N — 플랜 하나씩 (플랜 → Path 들 → 드리밍)
+0. **플랜 꺼내기** — `work_plan("next", product)` → 그 플랜의 items 마다 `path("plan", product, kind, purpose, …, plan=<pln_…>)` 로 Path 를 세운다. 큐가 비었으면 남은 일(진행 장부)을 대충 1시간 단위 플랜으로 짜서 `work_plan("add")` 한 뒤 next. 같은 설정 토글이 필요한 일은 한 플랜에 모은다(켬 → 전부 측정 → 끔 한 번).
 1. **걷기 시작** — `path("walk", product, walk=<wlk_…>, args={…})`. args 는 걷기 입구의 인자다:
    - 필수: `env` · `pc`(어느 PC 화면인가) · `session`(캡처가 올라갈 세션) · `brief`(이 제품·표면이 무엇인지 사실 한 단락) · `concept`(걷는 방식) · `entry_name`·`entry_steps`(표면에 들어가는 조작) · `leave_steps`(나오는 조작) · `scope`(표면 안/밖 경계) · `press_forms`(누를 수 있는 것의 모양) · `never`(절대 누르지 않을 것 — 결제·삭제·초대·로그아웃 등).
    - 자주 쓰는 선택: `mode`(기본 `debug` — 걸음마다 규칙 점검 · 다 되면 `run`) · `max_steps`(기본 100 — 처음엔 작게) · `context`(7칸) · `focus` · `route` · `resume`(멈춘 걷기 이어 걷기).
    - 🚨 인자 값은 **그 제품의 사실**(env 답·공식 문서·지난 Path 의 args)에서 가져온다. 다른 제품의 값을 옮겨 쓰지 않는다.
    - 돌아온 `exited` 가 숫자면 바로 끝난 것이다 — `log_tail` 을 읽고 원인(인자 오류·화면 잠금)을 고친다.
-2. **기다림 = 폴링 금지.** 걷기는 서버에서 돈다. `path("status", product, walk)` 는 **필요할 때 한 번** 부른다 — `job.running` · `steps` · `last_audit` 를 읽는다.
-   - `last_audit.next_min` 이 다음 감사까지의 분이다. 그 전에 다시 물을 까닭이 없다.
-   - `last_audit.stop` 이 있으면 감사자가 걷기를 세운 것이다 — `text`·`say` 의 까닭을 읽고, 고칠 것(인자·계산 규칙·사람 몫의 벽)을 처리한 뒤 `resume` 으로 잇는다.
+2. **기다림 = 폴링 금지.** 걷기는 서버에서 돈다. `path("status", product, walk)` 는 **필요할 때 한 번** 부른다 — `job.running` · `steps` 를 읽는다.
    - 내가 멈출 때는 `path("stop", product, walk)` — 그 걷기로 띄운 것만 멈춘다.
 3. **부산물 계산** — 걷기가 끝나면 `path("project", product, walk, env?)`. 그 Path 의 보고서를 원자료에서 만들어 발행하고, 판정 Path 면 판정 탭(실체·사실)까지 적는다.
    - 응답의 `report_url` · `quality_ok` · `quality_warning` 을 읽는다(보고서마다 검사 회차 없음).
