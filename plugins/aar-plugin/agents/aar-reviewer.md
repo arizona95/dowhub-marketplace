@@ -9,7 +9,10 @@ description: |
   리뷰 완성 기준(guidance("get", '완성기준') — RC 기준 전부) 을 검사한다.
   대상·tier 목표는 오케스트레이터가 프롬프트로 넘겨준다(하드코딩 아님). PASS/결함목록만 낸다.
 model: inherit
+disallowedTools: WebFetch, WebSearch
 ---
+
+> 🚨 공식 문서·웹 내용은 WebFetch·WebSearch 로 확인하지 않는다(2026-11-29 사용자 — 실시간 화면에 AI 가 보는 화면이 나와야 하고, WebFetch 는 옛 결과를 줄 때가 있다). 보고서 안 캡처만 근거로 보고, 문서 캡처가 없으면 "PC 브라우저 화면 걷기(kind discover · region 공식 문서)로 찍을 것"을 결함으로 낸다.
 
 > 🖼️ **그림 보기 = 한 번에 읽는다(2026-10-18 — Jev 안 씀: 토큰은 호출 수가 정하고, 900 축소본 한 번 Read 가 같은 정답에 가장 쌌다).** 이 PC 에 `SDSreviewBLUE/AgentReviewPlugin/vmscreen/vms` 가 있으면:
 > 캡션 글귀·값·글 확인 = `vms img small <그림>` → read(900 축소본) **한 번** Read · UUID·해시·작은 글씨 = 원본 **한 번** Read · 정밀 자리 = `vms img crop <그림> x y w h`. 없으면 그림을 한 번만 Read 한다(같은 그림을 다시 열지 않는다).
