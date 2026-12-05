@@ -247,6 +247,7 @@
 
 ## 🧭 만드는 길 = 질문 → 답 → 문항 → 문서 (2026-11-29 사용자 "SDS 에듀케이션 … 각각의 질문에 대한 답변이 나오고 그게 이제 자동적으로 보고서를 완성시키는 이런 형태")
 한 번에 통째로 쓰지 않는다. **결과서는 표면(세션)마다 하나** — `assess("surfaces", product)` 로 표면을 고르고 아래 모든 호출에 `surface` 를 준다(근거는 그 표면 걷기 캡처만 · 없으면 ?). MCP `assess` 로:
+- 🚨 **공통 근거(조직·관리자 설정·공식 문서·프록시 화면처럼 표면을 가리지 못하는 캡처) = 그 원문이 이름을 댄 표면에만**(사용자 결정 (가) — 'Cowork 에 적용' → Cowork 표면 · '모든 앱/표면' → '*' · 언급 없음 → 안 씀 = ?) — 쓰기 전에 `assess("scope_auto", product, paths)`(AI 가 원문을 보고 적용 표면 + 원문 구절 + 이유를 기록 · 원문에 없는 구절은 거부) 또는 `assess("scope", product, path, surfaces, quote, why)` · 기록 없는 공통 근거는 answer·result·meta 가 거부한다.
 1. `assess("view", product, surface)` — S3 33 문항을 받치는 근본 질문 목록(SDSeduBLUE 질문 · 질문마다 받치는 문항 ck).
 2. 질문마다 `assess("answer", product, surface, qid, answer, evidence)` — 결론 한 줄 + 질문 의도에 닿는 근거 2~3줄(개조식) · 근거 = 이번 세션 걷기 사진(path)·공식 문서 캡처(path + url + 영문 원문 quote) · caption 필수.
 3. 문항마다 `assess("result", product, surface, ck, verdict, certainty, note, basis, qids)` — 근거 질문의 답이 받칠 때만 충족·각사 검토 필요·- · 아니면 ?.
