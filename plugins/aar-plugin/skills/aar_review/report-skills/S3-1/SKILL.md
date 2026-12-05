@@ -246,12 +246,12 @@
 - **별첨 축약 금지**: 별첨3(설정가이드)·4(도구통제)·5(참고)를 별첨1의 2열 형식으로 뭉개지 마라 — 각자 고유 열 구성 유지(별첨3·4 = 가로 전폭 표). 빈 페이지·단어 중간 줄바꿈(열폭 부족) 금지.
 
 ## 🧭 만드는 길 = 질문 → 답 → 문항 → 문서 (2026-11-29 사용자 "SDS 에듀케이션 … 각각의 질문에 대한 답변이 나오고 그게 이제 자동적으로 보고서를 완성시키는 이런 형태")
-한 번에 통째로 쓰지 않는다. MCP `assess` 로:
-1. `assess("view", product)` — S3 33 문항을 받치는 근본 질문 목록(SDSeduBLUE 질문 · 질문마다 받치는 문항 ck).
-2. 질문마다 `assess("answer", product, qid, answer, evidence)` — 결론 한 줄 + 질문 의도에 닿는 근거 2~3줄(개조식) · 근거 = 이번 세션 걷기 사진(path)·공식 문서 캡처(path + url + 영문 원문 quote) · caption 필수.
-3. 문항마다 `assess("result", product, ck, verdict, certainty, note, basis, qids)` — 근거 질문의 답이 받칠 때만 충족·각사 검토 필요·- · 아니면 ?.
-4. `assess("meta", …)` — 개요 6행·배경·결론 상자(3줄 이내)·전제조건·구성도(archify PNG)·별첨3 설정 가이드 행(근거 사진).
-5. `assess("build", product)` → docx(본문 5절 + 별첨1·2·3을 프로그램이 조립 — AI 조판 없음) → 아래대로 업로드. 작업 공간 표현 › 최종 보고서에서 질문·문항 진행과 PDF 를 본다.
+한 번에 통째로 쓰지 않는다. **결과서는 표면(세션)마다 하나** — `assess("surfaces", product)` 로 표면을 고르고 아래 모든 호출에 `surface` 를 준다(근거는 그 표면 걷기 캡처만 · 없으면 ?). MCP `assess` 로:
+1. `assess("view", product, surface)` — S3 33 문항을 받치는 근본 질문 목록(SDSeduBLUE 질문 · 질문마다 받치는 문항 ck).
+2. 질문마다 `assess("answer", product, surface, qid, answer, evidence)` — 결론 한 줄 + 질문 의도에 닿는 근거 2~3줄(개조식) · 근거 = 이번 세션 걷기 사진(path)·공식 문서 캡처(path + url + 영문 원문 quote) · caption 필수.
+3. 문항마다 `assess("result", product, surface, ck, verdict, certainty, note, basis, qids)` — 근거 질문의 답이 받칠 때만 충족·각사 검토 필요·- · 아니면 ?.
+4. `assess("meta", product, surface, …)` — 개요 6행·배경·결론 상자(3줄 이내)·전제조건·구성도(archify PNG)·별첨3 설정 가이드 행(근거 사진).
+5. `assess("build", product, surface)` → docx(본문 5절 + 별첨1·2·3을 프로그램이 조립 — AI 조판 없음) → 아래대로 업로드. 작업 공간 표현 › 최종 보고서에서 질문·문항 진행과 PDF 를 본다.
 
 ## 🚨 산출 = 이 스킬대로 조판한 docx **한 개**, 만들고 나면 반드시 업로드
 docx 조판 도구·절차(python-docx/docx-js 스크립트)는 **`report-skills/_shared/docx/`** 하나뿐이다 — S3-1·S3-2 가 같은 사본을 따로 갖지 않는다(리뷰 지적: 61파일 중복). 서식·별첨 규칙은 이 문서가 정본.
